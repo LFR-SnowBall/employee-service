@@ -10,12 +10,19 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  web:
+    locale: en
+    locale-resolver: fixed
   h2:
     console:
       enabled: true
       path: /h2-console
   flyway:
     enabled: true
+logging:
+  level:
+    org:
+      hibernate: error
 
 server:
   port: 8080
