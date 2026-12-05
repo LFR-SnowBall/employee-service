@@ -16,6 +16,10 @@ spring:
       path: /h2-console
   flyway:
     enabled: true
+logging:
+  level:
+    org:
+      hibernate: error
 
 server:
   port: 8080
