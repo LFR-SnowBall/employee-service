@@ -9,6 +9,9 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import static com.example.desarrollador.java.senior.exam.constants.EmployeeConstants.DATE_PATTERN;
+import static com.example.desarrollador.java.senior.exam.constants.EmployeeConstants.TIMESTAMP_PATTERN;
+
 @Getter
 @Setter
 @Builder
@@ -20,14 +23,14 @@ public class EmployeeResponse {
     private String surname2;
     private Integer age;
     private Gender gender;
-    @JsonFormat(pattern = "dd-MM-yyyy")
+    @JsonFormat(pattern = DATE_PATTERN)
     private LocalDate birthdate;
     private String position;
     private Boolean active;
-    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
+    @JsonFormat(pattern = TIMESTAMP_PATTERN)
     private LocalDateTime hireDate;
-    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
+    @JsonFormat(pattern = TIMESTAMP_PATTERN)
     private LocalDateTime createdAt;
-    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
+    @JsonFormat(pattern = TIMESTAMP_PATTERN)
     private LocalDateTime updatedAt;
 }

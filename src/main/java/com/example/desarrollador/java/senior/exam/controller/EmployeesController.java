@@ -21,6 +21,9 @@ import java.util.Set;
 @RequestMapping("/employees")
 @RequiredArgsConstructor
 public class EmployeesController {
+    private static final String EMPLOYEE_VALIDATION_ERROR = "Employee[%d]: %s";
+    private static final String NAME_REQUIRED_ERROR = "Parameter 'name' must not be blank";
+
     final EmployeesService employeesService;
     final Validator validator;
 
@@ -32,7 +35,7 @@ public class EmployeesController {
                     validator.validate(requests.get(i), OnCreate.class);
             if (!violations.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Employee[" + i + "]: " + violations.iterator().next().getMessage());
+                        String.format(EMPLOYEE_VALIDATION_ERROR, i, violations.iterator().next().getMessage()));
             }
         }
         return employeesService.createAll(requests);
@@ -54,7 +57,7 @@ public class EmployeesController {
     @ResponseStatus(HttpStatus.OK)
     public List<EmployeeResponse> search(@RequestParam String name) {
         if (name.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter 'name' must not be blank");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, NAME_REQUIRED_ERROR);
         }
         return employeesService.searchByName(name);
     }
