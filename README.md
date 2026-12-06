@@ -67,6 +67,19 @@ curl -u employee:employee http://localhost:8080/employees
 
 The API credentials come from `APP_SECURITY_USERNAME` and `APP_SECURITY_PASSWORD`. See [docs/docker-mysql.md](docs/docker-mysql.md) for ports, database access, reset commands and troubleshooting.
 
+### Local pipeline
+
+CI/CD is covered locally instead of through a hosted workflow. The sequence is:
+
+```bash
+./mvnw -B -ntp verify
+docker compose up --build -d
+curl -fsS http://localhost:8080/actuator/health
+curl -fsS -u employee:employee http://localhost:8080/employees
+```
+
+`verify` compiles the code and runs the test suite with JaCoCo coverage. The Compose command rebuilds the jar in the multi-stage image, starts MySQL 8, waits for its health check, and then starts the API. Tests are not part of the image build, so the Maven step is the test gate.
+
 ## Endpoints
 
 | Method | Path | Description | Success |
@@ -254,7 +267,7 @@ JaCoCo runs with the tests. The HTML report is generated at `target/site/jacoco/
 - Add optimistic locking for concurrent updates.
 - Use Testcontainers to run the repository tests against MySQL.
 - Add structured logging and a few business metrics.
-- Add a CI pipeline that runs the test suite and publishes coverage.
+- Wire the local pipeline into a hosted CI provider and publish coverage.
 - Add request and response examples to the OpenAPI definition.
 
 ## Field mapping
