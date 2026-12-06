@@ -54,6 +54,19 @@ To build the jar:
 java -jar target/employee-service-1.0.0-SNAPSHOT.jar
 ```
 
+### Running with Docker Compose
+
+The repository includes a multi-stage image and a Compose setup with MySQL 8 and an optional Adminer UI.
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+curl http://localhost:8080/actuator/health
+curl -u employee:employee http://localhost:8080/employees
+```
+
+The API credentials come from `APP_SECURITY_USERNAME` and `APP_SECURITY_PASSWORD`. See [docs/docker-mysql.md](docs/docker-mysql.md) for ports, database access, reset commands and troubleshooting.
+
 ## Endpoints
 
 | Method | Path | Description | Success |
@@ -241,7 +254,7 @@ JaCoCo runs with the tests. The HTML report is generated at `target/site/jacoco/
 - Add optimistic locking for concurrent updates.
 - Use Testcontainers to run the repository tests against MySQL.
 - Add structured logging and a few business metrics.
-- Add a Docker image and a CI pipeline with tests and coverage checks.
+- Add a CI pipeline that runs the test suite and publishes coverage.
 - Add request and response examples to the OpenAPI definition.
 
 ## Field mapping
