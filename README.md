@@ -7,7 +7,7 @@ I kept the scope deliberately small: a complete CRUD flow with clear validation 
 ## Stack
 
 - Java 17, Spring Boot 2.7.18 (Web, Data JPA, Validation, Actuator)
-- H2 in MySQL mode, Flyway migrations, `ddl-auto: validate`
+- H2 in MySQL mode by default, optional MySQL 8 profile, Flyway migrations, `ddl-auto: validate`
 - Lombok for DTO boilerplate
 - springdoc-openapi 1.7.0
 - JUnit 5, Mockito, AssertJ, JaCoCo
@@ -30,6 +30,21 @@ The API starts on `http://localhost:8080`.
   - Password: leave empty
 
 The default profile uses an in-memory database, so data is lost when the application stops. Flyway creates the schema on startup and Hibernate only validates it.
+
+### Running against MySQL
+
+The `mysql` profile expects a running MySQL 8 instance. Create the database and provide a user with access to it, then start the application with the profile:
+
+```bash
+mysql -u root -p -e 'CREATE DATABASE IF NOT EXISTS employees;'
+
+SPRING_PROFILES_ACTIVE=mysql \
+SPRING_DATASOURCE_USERNAME=employee \
+SPRING_DATASOURCE_PASSWORD=employee \
+./mvnw spring-boot:run
+```
+
+The default URL is `jdbc:mysql://localhost:3306/employees`. Override `SPRING_DATASOURCE_URL` if your instance uses another host or port. Flyway creates the schema on startup, just like the default profile.
 
 To build the jar:
 
@@ -134,6 +149,10 @@ A missing employee returns `404` with a body like this:
 
 Validation failures return `400` with the same shape. In a bulk request the message includes the failing position, for example `Employee[1]: must not be blank`.
 
+## Evidence of operation
+
+Screenshots of the main flows are in [`docs/evidence`](docs/evidence/README.md): create (single and bulk), list, search, partial update, delete, not found, validation error, and Swagger UI.
+
 ## Design decisions
 
 **Three layers, not hexagonal.** The exercise asks for a CRUD API and clean code, not a specific architecture. I kept `controller -> service -> repository`, with a mapper between DTOs and the entity. It keeps the boundaries clear without adding ports and adapters that the problem does not need.
@@ -150,7 +169,7 @@ Validation failures return `400` with the same shape. In a bulk request the mess
 
 **Dates and timestamps.** `birthdate` is a `LocalDate` with `dd-MM-yyyy` format in requests and responses. `hireDate` is set when the employee is created. `createdAt` is immutable and `updatedAt` is refreshed on update. None of these is accepted in the request DTO.
 
-**Schema management.** Flyway owns the schema through `V1__create_employees.sql`, and Hibernate runs with `ddl-auto: validate`. H2 uses MySQL compatibility mode so the SQL stays close to what a MySQL deployment would use.
+**Schema management.** Flyway owns the schema through `V1__create_employees.sql`, and Hibernate runs with `ddl-auto: validate`. H2 uses MySQL compatibility mode so the SQL stays close to what a MySQL deployment would use. The `mysql` profile points Flyway at a real MySQL 8 database.
 
 ## Tests
 
@@ -170,7 +189,7 @@ JaCoCo runs with the tests. The HTML report is generated at `target/site/jacoco/
 ## Assumptions and limitations
 
 - There is no authentication or authorization. This is a take-home API, not a production service.
-- The default database is in-memory H2. A MySQL driver is on the classpath, but no MySQL profile is configured here.
+- The default database is in-memory H2. The `mysql` profile is available for MySQL 8 and reads its connection settings from environment variables.
 - Listing employees is not paginated. The endpoint returns the full table.
 - Partial updates cannot clear a field. Sending `null` means "do not change it".
 - Deleting an employee is physical. The `active` flag is not a soft-delete mechanism.
