@@ -23,6 +23,8 @@ logging:
   level:
     org:
       hibernate: error
+  pattern:
+    level: "%5p [%X{requestId}]"
 
 server:
   port: 8080

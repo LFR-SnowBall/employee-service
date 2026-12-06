@@ -108,6 +108,12 @@ The API uses HTTP Basic with a single in-memory user. The password is stored wit
 
 The demo credentials are intentionally simple so the API can be reviewed without setup. Set the environment variables before exposing the service outside a local environment.
 
+## Request logging
+
+Every request receives an `X-Request-Id`. A valid incoming value is reused; otherwise the filter generates one. The same id is placed in the MDC and returned in the response, so a client can correlate a call with its log line.
+
+The filter logs method, path, status, duration, and the allowlisted headers `Content-Type`, `Accept`, and `User-Agent`. `Authorization` is logged only as `present` or `absent`; its value never reaches the logs.
+
 ## Postman collection
 
 Import [`docs/postman/employee-service.postman_collection.json`](docs/postman/employee-service.postman_collection.json) to try every endpoint without writing requests by hand. The `baseUrl` variable defaults to `http://localhost:8080`; `employeeId` and `searchTerm` drive the requests that need a path id or a query. The collection sends HTTP Basic credentials from the `username` and `password` variables, which default to the demo user. The **Security** folder includes a request without credentials and the public health check.
@@ -266,7 +272,7 @@ JaCoCo runs with the tests. The HTML report is generated at `target/site/jacoco/
 - Move the in-memory user to a database or an external identity provider and add roles.
 - Add optimistic locking for concurrent updates.
 - Use Testcontainers to run the repository tests against MySQL.
-- Add structured logging and a few business metrics.
+- Add structured JSON logging and a few business metrics.
 - Wire the local pipeline into a hosted CI provider and publish coverage.
 - Add request and response examples to the OpenAPI definition.
 
@@ -294,10 +300,12 @@ The exercise uses Spanish field names. The API uses English names throughout.
 ```
 src/main/java/com/example/desarrollador/java/senior/exam
 ├── config
+├── constants
 ├── controller
 ├── dto
 ├── entity
 ├── exception
+├── logging
 ├── mapper
 ├── repository
 ├── service
