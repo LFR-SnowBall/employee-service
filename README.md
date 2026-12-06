@@ -1,16 +1,16 @@
 # Employee Service
 
-Employee Service is a small REST API for employee records. It covers the usual CRUD operations, partial updates, bulk creation, and a case-insensitive name search. The project uses Java 17 and Spring Boot 2.7.18, with H2 and Flyway for persistence and springdoc for the API documentation.
+Employee Service is a small REST API for employee records. It covers the usual CRUD operations, partial updates, bulk creation, and a case-insensitive name search. The project uses Java 17 and Spring Boot 2.7.18, with H2 and Flyway for persistence, springdoc for the API documentation, and HTTP Basic authentication.
 
 I kept the scope deliberately small: a complete CRUD flow with clear validation and error handling, rather than a larger service with unfinished edges. The parts worth reviewing are the validation rules, the error contract, and the way partial updates are handled.
 
 ## Stack
 
-- Java 17, Spring Boot 2.7.18 (Web, Data JPA, Validation, Actuator)
+- Java 17, Spring Boot 2.7.18 (Web, Data JPA, Validation, Security, Actuator)
 - H2 in MySQL mode by default, optional MySQL 8 profile, Flyway migrations, `ddl-auto: validate`
 - Lombok for DTO boilerplate
 - springdoc-openapi 1.7.0
-- JUnit 5, Mockito, AssertJ, JaCoCo
+- JUnit 5, Mockito, AssertJ, Spring Security Test, JaCoCo
 
 ## Running the application
 
@@ -20,10 +20,11 @@ You need JDK 17. The Maven wrapper is included.
 ./mvnw spring-boot:run
 ```
 
-The API starts on `http://localhost:8080`.
+The API starts on `http://localhost:8080`. Every `/employees` endpoint requires HTTP Basic authentication. The default profile uses the demo credentials `employee` / `employee`; override them with `APP_SECURITY_USERNAME` and `APP_SECURITY_PASSWORD`.
 
-- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+- Swagger UI: `http://localhost:8080/swagger-ui/index.html` (use the **Authorize** button with the same credentials)
 - OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+- Health: `http://localhost:8080/actuator/health`
 - H2 console: `http://localhost:8080/h2-console`
   - JDBC URL: `jdbc:h2:mem:employees;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE`
   - User: `sa`
@@ -68,16 +69,31 @@ java -jar target/employee-service-1.0.0-SNAPSHOT.jar
 
 Dates in requests use `dd-MM-yyyy`. The read-only timestamps in responses use `dd-MM-yyyy HH:mm:ss`.
 
+All `/employees` endpoints require HTTP Basic authentication. The OpenAPI paths, Swagger UI, and `/actuator/health` and `/actuator/info` are public.
+
+## Security
+
+The API uses HTTP Basic with a single in-memory user. The password is stored with BCrypt, and the security context is stateless, so no session cookie is created between requests.
+
+- Default credentials: `employee` / `employee`
+- Override them with `APP_SECURITY_USERNAME` and `APP_SECURITY_PASSWORD`
+- A request without valid credentials receives `401` with `WWW-Authenticate: Basic` and the same `ErrorResponse` body used by the rest of the API
+- The in-memory user is enough for the exercise; a real deployment would use a database or an external identity provider
+
+The demo credentials are intentionally simple so the API can be reviewed without setup. Set the environment variables before exposing the service outside a local environment.
+
 ## Postman collection
 
-Import [`docs/postman/employee-service.postman_collection.json`](docs/postman/employee-service.postman_collection.json) to try every endpoint without writing requests by hand. The `baseUrl` variable defaults to `http://localhost:8080`; `employeeId` and `searchTerm` drive the requests that need a path id or a query.
+Import [`docs/postman/employee-service.postman_collection.json`](docs/postman/employee-service.postman_collection.json) to try every endpoint without writing requests by hand. The `baseUrl` variable defaults to `http://localhost:8080`; `employeeId` and `searchTerm` drive the requests that need a path id or a query. The collection sends HTTP Basic credentials from the `username` and `password` variables, which default to the demo user. The **Security** folder includes a request without credentials and the public health check.
 
 ## Examples
+
+The examples use the demo credentials. Replace them if you changed the environment variables.
 
 Create one employee:
 
 ```bash
-curl -i -X POST http://localhost:8080/employees \
+curl -i -u employee:employee -X POST http://localhost:8080/employees \
   -H 'Content-Type: application/json' \
   -d '{
     "firstsName": "Luis",
@@ -94,7 +110,7 @@ curl -i -X POST http://localhost:8080/employees \
 Create several employees in one call:
 
 ```bash
-curl -i -X POST http://localhost:8080/employees \
+curl -i -u employee:employee -X POST http://localhost:8080/employees \
   -H 'Content-Type: application/json' \
   -d '[
     {
@@ -118,14 +134,14 @@ curl -i -X POST http://localhost:8080/employees \
 List and search:
 
 ```bash
-curl http://localhost:8080/employees
-curl 'http://localhost:8080/employees/search?name=luis'
+curl -u employee:employee http://localhost:8080/employees
+curl -u employee:employee 'http://localhost:8080/employees/search?name=luis'
 ```
 
 Partial update. Only the fields in the body are changed:
 
 ```bash
-curl -i -X PUT http://localhost:8080/employees/1 \
+curl -i -u employee:employee -X PUT http://localhost:8080/employees/1 \
   -H 'Content-Type: application/json' \
   -d '{
     "position": "Senior Backend Engineer",
@@ -136,7 +152,7 @@ curl -i -X PUT http://localhost:8080/employees/1 \
 Delete:
 
 ```bash
-curl -i -X DELETE http://localhost:8080/employees/1
+curl -i -u employee:employee -X DELETE http://localhost:8080/employees/1
 ```
 
 A missing employee returns `404` with a body like this:
@@ -153,6 +169,18 @@ A missing employee returns `404` with a body like this:
 
 Validation failures return `400` with the same shape. In a bulk request the message includes the failing position, for example `Employee[1]: must not be blank`.
 
+A request without credentials returns `401`:
+
+```json
+{
+  "timestamp": "2026-12-05T10:15:30.123",
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "Authentication required",
+  "path": "/employees"
+}
+```
+
 ## Evidence of operation
 
 Screenshots of the main flows are in [`docs/evidence`](docs/evidence/README.md): create (single and bulk), list, search, partial update, delete, not found, validation error, and Swagger UI.
@@ -166,6 +194,8 @@ Screenshots of the main flows are in [`docs/evidence`](docs/evidence/README.md):
 **Validation groups.** Create and partial update have different rules. `OnCreate` requires the mandatory fields; `OnUpdate` only checks values and uses a class-level `@AssertTrue` to reject an empty body. Bulk creation validates each element manually so the response can point to `Employee[i]` instead of returning a generic error.
 
 **One error contract.** All errors use `ErrorResponse`: `timestamp`, `status`, `error`, `message`, and `path`. `GlobalExceptionHandler` extends `ResponseEntityExceptionHandler` and overrides `handleExceptionInternal`, so framework errors such as `405` and `415` keep their normal status and headers while still using the same body.
+
+**Security at the filter chain.** Authentication is handled by Spring Security before the controller, so the employee code has no credentials or authorization checks. The entry point writes the same `ErrorResponse` body on `401`, and the OpenAPI definition declares the Basic scheme so Swagger UI can send credentials.
 
 **Search in the database.** I used a derived query with `ContainingIgnoreCase` over the four name fields. There is no `findAll().stream().filter()` in the service. The query is visible in the repository interface and can use an index later.
 
@@ -185,6 +215,7 @@ The test suite is organized by layer:
 
 - `EmployeesServiceTest` mocks the repository with Mockito.
 - `EmployeesControllerTest` uses `@WebMvcTest` for HTTP status codes and validation groups.
+- `SecurityConfigTest` checks that employee endpoints require authentication, valid credentials pass, and the public paths stay open.
 - `EmployeeRepositoryTest` uses `@DataJpaTest` for the search query.
 - `EmployeeMapperTest` covers the default `active` value and the partial-update mapping.
 
@@ -192,7 +223,8 @@ JaCoCo runs with the tests. The HTML report is generated at `target/site/jacoco/
 
 ## Assumptions and limitations
 
-- There is no authentication or authorization. This is a take-home API, not a production service.
+- Authentication is HTTP Basic with one in-memory user. There is no authorization model or user registry.
+- The demo credentials default to `employee` / `employee`; set the environment variables outside local use.
 - The default database is in-memory H2. The `mysql` profile is available for MySQL 8 and reads its connection settings from environment variables.
 - Listing employees is not paginated. The endpoint returns the full table.
 - Partial updates cannot clear a field. Sending `null` means "do not change it".
@@ -205,7 +237,7 @@ JaCoCo runs with the tests. The HTML report is generated at `target/site/jacoco/
 ## What I would do next
 
 - Add pagination and basic filters to the list endpoint.
-- Add authentication and role-based access.
+- Move the in-memory user to a database or an external identity provider and add roles.
 - Add optimistic locking for concurrent updates.
 - Use Testcontainers to run the repository tests against MySQL.
 - Add structured logging and a few business metrics.
@@ -235,6 +267,7 @@ The exercise uses Spanish field names. The API uses English names throughout.
 
 ```
 src/main/java/com/example/desarrollador/java/senior/exam
+├── config
 ├── controller
 ├── dto
 ├── entity
