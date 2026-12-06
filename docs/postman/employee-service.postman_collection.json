@@ -1,0 +1,182 @@
+{
+  "info": {
+    "name": "Employee Service",
+    "description": "Requests for the Employee Service API. Run the application with the default profile (H2 in MySQL mode), import this file into Postman, and send the requests in order.\n\nThe `baseUrl` variable defaults to `http://localhost:8080`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Employees",
+      "item": [
+        {
+          "name": "Create one employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstsName\": \"Luis\",\n  \"secondName\": \"Fernando\",\n  \"surname\": \"Real\",\n  \"surname2\": \"Jaimes\",\n  \"age\": 28,\n  \"gender\": \"MALE\",\n  \"birthdate\": \"24-10-1997\",\n  \"position\": \"Backend Engineer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/employees",
+            "description": "Accepts a single JSON object. The response is always an array, including this case."
+          },
+          "response": []
+        },
+        {
+          "name": "Create several employees",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"firstsName\": \"Ana\",\n    \"surname\": \"Perez\",\n    \"age\": 29,\n    \"gender\": \"FEMALE\",\n    \"birthdate\": \"02-09-1997\"\n  },\n  {\n    \"firstsName\": \"Carlos\",\n    \"surname\": \"Lopez\",\n    \"age\": 41,\n    \"gender\": \"MALE\",\n    \"birthdate\": \"11-01-1985\",\n    \"active\": false\n  }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/employees",
+            "description": "Accepts an array of employees in one call."
+          },
+          "response": []
+        },
+        {
+          "name": "List employees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/employees",
+            "description": "Returns the full table."
+          },
+          "response": []
+        },
+        {
+          "name": "Get employee by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/employees/{{employeeId}}",
+            "description": "Set `employeeId` to an existing id."
+          },
+          "response": []
+        },
+        {
+          "name": "Search by name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/employees/search?name={{searchTerm}}",
+            "description": "Case-insensitive partial match across the name fields."
+          },
+          "response": []
+        },
+        {
+          "name": "Update employee",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"position\": \"Senior Backend Engineer\",\n  \"active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/employees/{{employeeId}}",
+            "description": "Only the fields in the body are changed."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete employee",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/employees/{{employeeId}}",
+            "description": "Deletes an existing employee and returns 204."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Errors",
+      "item": [
+        {
+          "name": "Employee not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/employees/999",
+            "description": "Returns 404 with the error body."
+          },
+          "response": []
+        },
+        {
+          "name": "Validation error",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstsName\": \"Luis\",\n  \"age\": 28,\n  \"gender\": \"MALE\",\n  \"birthdate\": \"24-10-1997\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/employees",
+            "description": "Missing surname and second name. Returns 400 with the failing position."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "employeeId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "searchTerm",
+      "value": "luis",
+      "type": "string"
+    }
+  ]
+}

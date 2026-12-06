@@ -68,6 +68,10 @@ java -jar target/employee-service-1.0.0-SNAPSHOT.jar
 
 Dates in requests use `dd-MM-yyyy`. The read-only timestamps in responses use `dd-MM-yyyy HH:mm:ss`.
 
+## Postman collection
+
+Import [`docs/postman/employee-service.postman_collection.json`](docs/postman/employee-service.postman_collection.json) to try every endpoint without writing requests by hand. The `baseUrl` variable defaults to `http://localhost:8080`; `employeeId` and `searchTerm` drive the requests that need a path id or a query.
+
 ## Examples
 
 Create one employee:
