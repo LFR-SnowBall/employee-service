@@ -23,9 +23,16 @@ logging:
   level:
     org:
       hibernate: error
+  pattern:
+    level: "%5p [%X{requestId}]"
 
 server:
   port: 8080
+
+app:
+  security:
+    username: ${APP_SECURITY_USERNAME:employee}
+    password: ${APP_SECURITY_PASSWORD:employee}
 
 management:
   endpoints:

@@ -1,8 +1,23 @@
 {
   "info": {
     "name": "Employee Service",
-    "description": "Requests for the Employee Service API. Run the application with the default profile (H2 in MySQL mode), import this file into Postman, and send the requests in order.\n\nThe `baseUrl` variable defaults to `http://localhost:8080`.",
+    "description": "Requests for the Employee Service API. Run the application with the default profile (H2 in MySQL mode), import this file into Postman, and send the requests in order.\n\nThe `baseUrl` variable defaults to `http://localhost:8080`. Every request uses HTTP Basic authentication with the `username` and `password` variables, which default to the demo credentials.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{username}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{password}}",
+        "type": "string"
+      }
+    ]
   },
   "item": [
     {
@@ -160,6 +175,37 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Security",
+      "item": [
+        {
+          "name": "Request without credentials",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/employees",
+            "description": "Returns 401 with the same error body used by the rest of the API."
+          },
+          "response": []
+        },
+        {
+          "name": "Health check (public)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/actuator/health",
+            "description": "Public endpoint; no credentials required."
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
@@ -176,6 +222,16 @@
     {
       "key": "searchTerm",
       "value": "luis",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "employee",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "employee",
       "type": "string"
     }
   ]
