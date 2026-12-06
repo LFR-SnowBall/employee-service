@@ -27,6 +27,11 @@ logging:
 server:
   port: 8080
 
+app:
+  security:
+    username: ${APP_SECURITY_USERNAME:employee}
+    password: ${APP_SECURITY_PASSWORD:employee}
+
 management:
   endpoints:
     web:

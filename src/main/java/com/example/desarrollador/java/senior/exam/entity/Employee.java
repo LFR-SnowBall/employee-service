@@ -7,6 +7,9 @@ import javax.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import static com.example.desarrollador.java.senior.exam.constants.EmployeeConstants.NAME_MAX_LENGTH;
+import static com.example.desarrollador.java.senior.exam.constants.EmployeeConstants.POSITION_MAX_LENGTH;
+
 @Getter
 @Setter
 @Builder
@@ -18,13 +21,13 @@ public class Employee {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "firsts_name", nullable = false)
+    @Column(name = "firsts_name", nullable = false, length = NAME_MAX_LENGTH)
     private String firstsName;
-    @Column(name = "second_name")
+    @Column(name = "second_name", length = NAME_MAX_LENGTH)
     private String secondName;
-    @Column(nullable = false)
+    @Column(nullable = false, length = NAME_MAX_LENGTH)
     private String surname;
-    @Column(name = "surname_2")
+    @Column(name = "surname_2", length = NAME_MAX_LENGTH)
     private String surname2;
     @Column(nullable = false)
     private Integer age;
@@ -33,7 +36,7 @@ public class Employee {
     private Gender gender;
     @Column(nullable = false)
     private LocalDate birthdate;
-    @Column(name = "job_position")
+    @Column(name = "job_position", length = POSITION_MAX_LENGTH)
     private String position;
     @Column(name = "hire_date", nullable = false)
     private LocalDateTime hireDate;
