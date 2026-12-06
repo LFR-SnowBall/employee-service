@@ -51,7 +51,7 @@ To build the jar:
 
 ```bash
 ./mvnw clean package
-java -jar target/employee-service-1.0.0-SNAPSHOT.jar
+java -jar target/employee-service-1.1.0.jar
 ```
 
 ### Running with Docker Compose
