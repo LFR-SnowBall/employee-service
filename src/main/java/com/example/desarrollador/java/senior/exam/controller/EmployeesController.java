@@ -6,6 +6,10 @@ import com.example.desarrollador.java.senior.exam.dto.EmployeeResponse;
 import com.example.desarrollador.java.senior.exam.service.EmployeesService;
 import com.example.desarrollador.java.senior.exam.validation.OnCreate;
 import com.example.desarrollador.java.senior.exam.validation.OnUpdate;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -23,12 +27,38 @@ import java.util.Set;
 public class EmployeesController {
     private static final String EMPLOYEE_VALIDATION_ERROR = "Employee[%d]: %s";
     private static final String NAME_REQUIRED_ERROR = "Parameter 'name' must not be blank";
+    private static final String CREATE_REQUEST_EXAMPLE = """
+            [
+              {
+                "firstsName": "Luis",
+                "secondName": "Fernando",
+                "surname": "Real",
+                "surname2": "Jaimes",
+                "age": 28,
+                "gender": "MALE",
+                "birthdate": "24-10-1997",
+                "position": "Backend Engineer",
+                "active": true
+              }
+            ]
+            """;
+    private static final String UPDATE_REQUEST_EXAMPLE = """
+            {
+              "position": "Senior Backend Engineer",
+              "active": false
+            }
+            """;
 
     final EmployeesService employeesService;
     final Validator validator;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            content = @Content(
+                    mediaType = "application/json",
+                    array = @ArraySchema(schema = @Schema(implementation = EmployeeRequest.class)),
+                    examples = @ExampleObject(name = "Employee list", value = CREATE_REQUEST_EXAMPLE)))
     public List<EmployeeResponse> create(@RequestBody EmployeeRequestList requests) {
         for (int i = 0; i < requests.size(); i++) {
             Set<ConstraintViolation<EmployeeRequest>> violations =
@@ -64,6 +94,11 @@ public class EmployeesController {
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = EmployeeRequest.class),
+                    examples = @ExampleObject(name = "Partial update", value = UPDATE_REQUEST_EXAMPLE)))
     public EmployeeResponse update(@PathVariable Long id, @RequestBody @Validated(OnUpdate.class) EmployeeRequest request) {
         return employeesService.updateById(id, request);
     }

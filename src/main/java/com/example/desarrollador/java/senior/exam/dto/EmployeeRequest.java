@@ -5,6 +5,7 @@ import com.example.desarrollador.java.senior.exam.validation.OnCreate;
 import com.example.desarrollador.java.senior.exam.validation.OnUpdate;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import javax.validation.constraints.*;
@@ -41,6 +42,7 @@ public class EmployeeRequest {
     @NotNull(groups = OnCreate.class)
     @Past(groups = {OnCreate.class, OnUpdate.class})
     @JsonFormat(pattern = DATE_PATTERN)
+    @Schema(description = "Date in dd-MM-yyyy format")
     private LocalDate birthdate;
     @Size(max = POSITION_MAX_LENGTH, groups = {OnCreate.class, OnUpdate.class})
     private String position;
